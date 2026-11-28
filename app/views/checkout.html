@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Checkout — FlakeGuard Sandbox</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">FlakeGuard Portal</div>
+      <a href="/dashboard" class="nav-link" data-testid="nav-dashboard-link">Dashboard</a>
+      <a href="/catalog" class="nav-link" data-testid="nav-catalog-link">Catalog</a>
+      <a href="/checkout" class="nav-link" data-testid="nav-checkout-link">Checkout</a>
+      <a href="/orders" class="nav-link" data-testid="nav-orders-link">Orders</a>
+      <a href="/settings" class="nav-link" data-testid="sidebar-settings-link">Settings</a>
+      <div style="margin-top:auto;">
+        <button id="logout-btn" class="secondary" data-testid="user-logout-button" style="width:100%;">Log out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <h1>Checkout</h1>
+      <div class="card">
+        <p>Item: <strong>FlakeGuard Pro License</strong></p>
+        <p>Subtotal: <strong id="subtotal" data-testid="checkout-subtotal">$100.00</strong></p>
+        <p>Discount: <strong id="discount" data-testid="checkout-discount">$0.00</strong></p>
+        <p style="font-size:1.25rem;">Total: <strong id="total" data-testid="checkout-total">$100.00</strong></p>
+
+        <label for="coupon-code">Promo Code</label>
+        <div style="display:flex;gap:0.5rem;align-items:flex-start;">
+          <input id="coupon-code" type="text" placeholder="SAVE20" data-testid="promo-code-input" style="margin-bottom:0;" />
+          <button id="apply-coupon" class="secondary" data-testid="apply-coupon-btn" type="button">Apply</button>
+        </div>
+
+        <div style="margin-top:1.25rem;">
+          <button id="submit-order" data-testid="submit-order-button" type="button">Place Order</button>
+        </div>
+
+        <div id="order-banner" class="success-banner hidden" data-testid="order-confirmation-banner"></div>
+      </div>
+    </main>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const bug = params.get('bug') || '';
+    let activeCoupon = '';
+
+    document.getElementById('apply-coupon').addEventListener('click', () => {
+      activeCoupon = document.getElementById('coupon-code').value.trim().toUpperCase();
+      if (activeCoupon === 'SAVE20' && bug !== 'discount') {
+        document.getElementById('discount').textContent = '-$20.00';
+        document.getElementById('total').textContent = '$80.00';
+      } else {
+        document.getElementById('discount').textContent = '$0.00';
+        document.getElementById('total').textContent = '$100.00';
+      }
+    });
+
+    document.getElementById('submit-order').addEventListener('click', async () => {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subtotal: 100, coupon: activeCoupon, bug }),
+      });
+      const data = await res.json();
+      const banner = document.getElementById('order-banner');
+      banner.textContent = data.bannerText;
+      banner.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard — FlakeGuard Sandbox</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">FlakeGuard Portal</div>
+      <a href="/dashboard" class="nav-link" data-testid="nav-dashboard-link">Dashboard</a>
+      <a href="/catalog" class="nav-link" data-testid="nav-catalog-link">Catalog</a>
+      <a href="/checkout" class="nav-link" data-testid="nav-checkout-link">Checkout</a>
+      <a href="/orders" class="nav-link" data-testid="nav-orders-link">Orders</a>
+      <a href="/settings" class="nav-link" data-testid="sidebar-settings-link">Settings</a>
+      <div style="margin-top:auto;">
+        <button id="logout-btn" class="secondary" data-testid="user-logout-button" style="width:100%;">Log out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <h1 data-testid="welcome-heading">Welcome back, Anurag Rai</h1>
+      <p style="color:var(--muted);" data-testid="user-email-badge">demo@flakeguard.io</p>
+
+      <div id="metrics-spinner" class="card" data-testid="metrics-spinner">Loading live metrics...</div>
+
+      <div id="metrics-grid" class="grid hidden" data-testid="metrics-grid">
+        <div class="card">
+          <div style="color:var(--muted);">Active Orders</div>
+          <div id="metric-orders" class="metric-val" data-testid="metric-orders">--</div>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);">Monthly Revenue</div>
+          <div id="metric-revenue" class="metric-val" data-testid="metric-revenue">--</div>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);">Conversion Rate</div>
+          <div id="metric-conversion" class="metric-val" data-testid="metric-conversion">--</div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem('fg_token');
+      window.location.href = '/login';
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const slowMs = Number(params.get('slow') || 0);
+
+    setTimeout(async () => {
+      const res = await fetch('/api/metrics');
+      const data = await res.json();
+      document.getElementById('metric-orders').textContent = String(data.activeOrders);
+      document.getElementById('metric-revenue').textContent = data.revenue;
+      document.getElementById('metric-conversion').textContent = data.conversionRate;
+      document.getElementById('metrics-spinner').classList.add('hidden');
+      document.getElementById('metrics-grid').classList.remove('hidden');
+    }, slowMs);
+  </script>
+</body>
+</html>

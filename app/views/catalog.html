@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Catalog — FlakeGuard Sandbox</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">FlakeGuard Portal</div>
+      <a href="/dashboard" class="nav-link" data-testid="nav-dashboard-link">Dashboard</a>
+      <a href="/catalog" class="nav-link" data-testid="nav-catalog-link">Catalog</a>
+      <a href="/checkout" class="nav-link" data-testid="nav-checkout-link">Checkout</a>
+      <a href="/orders" class="nav-link" data-testid="nav-orders-link">Orders</a>
+      <a href="/settings" class="nav-link" data-testid="sidebar-settings-link">Settings</a>
+      <div style="margin-top:auto;">
+        <button id="logout-btn" class="secondary" data-testid="user-logout-button" style="width:100%;">Log out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h1 style="margin:0;">Product Catalog</h1>
+        <div class="card" style="padding:0.5rem 1rem;margin:0;">
+          Cart: <strong id="cart-count" data-testid="cart-count">0</strong>
+        </div>
+      </div>
+
+      <input id="catalog-search" type="text" placeholder="Search products..." data-testid="catalog-search-input" />
+
+      <div id="catalog-list" class="grid" data-testid="catalog-list"></div>
+    </main>
+  </div>
+  <script>
+    let allItems = [];
+    let cartCount = Number(localStorage.getItem('fg_cart_count') || 0);
+    document.getElementById('cart-count').textContent = String(cartCount);
+
+    function renderItems(items) {
+      const container = document.getElementById('catalog-list');
+      container.innerHTML = '';
+      for (const item of items) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('data-testid', `catalog-item-${item.id}`);
+        card.innerHTML = `
+          <h3 style="margin-top:0;">${item.name}</h3>
+          <p style="color:var(--muted);">${item.category} — $${item.price}.00</p>
+          <button data-testid="add-to-cart-${item.id}">Add to Cart</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          cartCount += 1;
+          localStorage.setItem('fg_cart_count', String(cartCount));
+          document.getElementById('cart-count').textContent = String(cartCount);
+        });
+        container.appendChild(card);
+      }
+    }
+
+    document.getElementById('catalog-search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      renderItems(allItems.filter((i) => i.name.toLowerCase().includes(q)));
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const isRace = params.get('race') === 'true';
+
+    async function loadCatalog() {
+      const res = await fetch('/api/catalog');
+      const data = await res.json();
+      allItems = data.items;
+      if (isRace) {
+        document.getElementById('catalog-list').innerHTML =
+          '<div class="card" data-testid="catalog-race-placeholder">Syncing inventory...</div>';
+        setTimeout(() => renderItems(allItems), 1400);
+      } else {
+        renderItems(allItems);
+      }
+    }
+    loadCatalog();
+  </script>
+</body>
+</html>

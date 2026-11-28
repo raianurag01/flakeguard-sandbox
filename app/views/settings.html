@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Settings — FlakeGuard Sandbox</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">FlakeGuard Portal</div>
+      <a href="/dashboard" class="nav-link" data-testid="nav-dashboard-link">Dashboard</a>
+      <a href="/catalog" class="nav-link" data-testid="nav-catalog-link">Catalog</a>
+      <a href="/checkout" class="nav-link" data-testid="nav-checkout-link">Checkout</a>
+      <a href="/orders" class="nav-link" data-testid="nav-orders-link">Orders</a>
+      <a href="/settings" class="nav-link" data-testid="sidebar-settings-link">Settings</a>
+      <div style="margin-top:auto;">
+        <button id="logout-btn" class="secondary" data-testid="user-logout-button" style="width:100%;">Log out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <h1>User Settings</h1>
+      <div class="card">
+        <form id="settings-form">
+          <label for="display-name">Display Name</label>
+          <input id="display-name" type="text" value="Anurag Rai" data-testid="display-name-input" />
+
+          <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;color:var(--text);">
+            <input id="notifications-toggle" type="checkbox" checked data-testid="notifications-checkbox" />
+            Enable email notifications
+          </label>
+
+          <button id="save-profile" type="submit" data-testid="save-profile-btn">Save Profile</button>
+        </form>
+        <div id="settings-toast" class="success-banner hidden" data-testid="settings-saved-toast">
+          Profile updated successfully.
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const displayName = document.getElementById('display-name').value;
+      const notifications = document.getElementById('notifications-toggle').checked;
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName, notifications }),
+      });
+      if (res.ok) {
+        document.getElementById('settings-toast').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

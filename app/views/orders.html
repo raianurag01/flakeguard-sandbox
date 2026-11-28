@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Orders — FlakeGuard Sandbox</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">FlakeGuard Portal</div>
+      <a href="/dashboard" class="nav-link" data-testid="nav-dashboard-link">Dashboard</a>
+      <a href="/catalog" class="nav-link" data-testid="nav-catalog-link">Catalog</a>
+      <a href="/checkout" class="nav-link" data-testid="nav-checkout-link">Checkout</a>
+      <a href="/orders" class="nav-link" data-testid="nav-orders-link">Orders</a>
+      <a href="/settings" class="nav-link" data-testid="sidebar-settings-link">Settings</a>
+      <div style="margin-top:auto;">
+        <button id="logout-btn" class="secondary" data-testid="user-logout-button" style="width:100%;">Log out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <h1>Order History</h1>
+      <div id="orders-error" class="error-banner hidden" data-testid="orders-api-error"></div>
+      <div class="card">
+        <table data-testid="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Item</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <script>
+    async function loadOrders() {
+      const params = new URLSearchParams(window.location.search);
+      const simulate = params.get('simulate');
+      const url = simulate ? `/api/orders?simulate=${encodeURIComponent(simulate)}` : '/api/orders';
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (!res.ok) {
+        const errEl = document.getElementById('orders-error');
+        errEl.textContent = `HTTP ${res.status}: ${data.error || 'Upstream Error'}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const tbody = document.getElementById('orders-body');
+      tbody.innerHTML = data.orders
+        .map(
+          (o) => `
+          <tr data-testid="order-row-${o.id}">
+            <td>${o.id}</td>
+            <td>${o.item}</td>
+            <td>${o.total}</td>
+            <td>${o.status}</td>
+            <td>${o.date}</td>
+          </tr>`
+        )
+        .join('');
+    }
+    loadOrders();
+  </script>
+</body>
+</html>

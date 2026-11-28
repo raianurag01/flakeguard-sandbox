@@ -1,0 +1,20 @@
+{
+  "name": "flakeguard-sandbox",
+  "version": "1.0.0",
+  "description": "Standalone Playwright + TypeScript QA automation repository for validating FlakeGuard Triage & Auto-Heal SaaS",
+  "private": true,
+  "scripts": {
+    "app:start": "node app/server.js",
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  }
+}
