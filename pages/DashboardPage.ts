@@ -19,7 +19,7 @@ export class DashboardPage {
     this.metricOrders = page.getByTestId('metric-orders');
     this.metricRevenue = page.getByTestId('metric-revenue');
     this.metricConversion = page.getByTestId('metric-conversion');
-    this.navSettingsLink = page.getByTestId('nav-settings-link');
+    this.navSettingsLink = page.getByRole('link', { name: 'Settings' });
     this.logoutActionBtn = page.getByTestId('logout-action-btn');
   }
 
