@@ -8,7 +8,7 @@ export class CatalogPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.searchInputBox = page.getByTestId('search-input-box');
+    this.searchInputBox = page.getByRole('textbox', { name: 'Search products...' });
     this.cartCount = page.getByTestId('cart-count');
     this.catalogList = page.getByTestId('catalog-list');
   }
