@@ -18,7 +18,7 @@ export class CheckoutPage {
     this.discount = page.getByTestId('checkout-discount');
     this.total = page.getByTestId('checkout-total');
     this.couponCodeInput = page.locator('#coupon-code');
-    this.promoField = page.getByTestId('checkout-promo-field');
+    this.promoField = page.getByRole('link', { name: 'Checkout' });
     this.applyCouponBtn = page.getByTestId('apply-coupon-btn');
     this.submitOrderBtn = page.getByTestId('submit-order-btn');
     this.placeOrderByIdBtn = page.locator('#submit-order');
