@@ -1,23 +1,3 @@
-import { Locator, Page } from '@playwright/test';
-
-export class SettingsPage {
-  readonly page: Page;
-  readonly displayNameInput: Locator;
-  readonly notificationsCheckbox: Locator;
-  readonly saveByIdBtn: Locator;
-  readonly profileSaveCta: Locator;
-  readonly savedToast: Locator;
-
-  constructor(page: Page) {
-    this.page = page;
-    this.displayNameInput = page.getByTestId('display-name-input');
-    this.notificationsCheckbox = page.getByTestId('notifications-checkbox');
-    this.saveByIdBtn = page.locator('#save-profile');
-    this.profileSaveCta = page.getByTestId('profile-save-cta');
-    this.savedToast = page.getByTestId('settings-saved-toast');
-  }
-
-  async goto(query = '') {
     await this.page.goto(`/settings${query}`);
   }
 
@@ -27,6 +7,6 @@ export class SettingsPage {
   }
 
   async saveProfileViaCta() {
-    await this.profileSaveCta.click();
+    await this.saveByIdBtn.click();
   }
 }
