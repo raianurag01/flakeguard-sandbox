@@ -20,7 +20,7 @@ export class DashboardPage {
     this.metricRevenue = page.getByTestId('metric-revenue');
     this.metricConversion = page.getByTestId('metric-conversion');
     this.navSettingsLink = page.getByTestId('nav-settings-link');
-    this.logoutActionBtn = page.getByTestId('logout-action-btn');
+    this.logoutActionBtn = page.getByTestId('user-logout-button');
   }
 
   async goto(query = '') {
