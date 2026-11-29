@@ -1,15 +1,4 @@
-import { Locator, Page } from '@playwright/test';
-
-export class CatalogPage {
-  readonly page: Page;
-  readonly searchInputBox: Locator;
-  readonly cartCount: Locator;
-  readonly catalogList: Locator;
-
-  constructor(page: Page) {
-    this.page = page;
-    this.searchInputBox = page.getByTestId('search-input-box');
-    this.cartCount = page.getByTestId('cart-count');
+    this.cartCount = page.getByRole('button', { name: 'Add to Cart' });
     this.catalogList = page.getByTestId('catalog-list');
   }
 
