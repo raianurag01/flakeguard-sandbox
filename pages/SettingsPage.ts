@@ -13,7 +13,7 @@ export class SettingsPage {
     this.displayNameInput = page.getByTestId('display-name-input');
     this.notificationsCheckbox = page.getByTestId('notifications-checkbox');
     this.saveByIdBtn = page.locator('#save-profile');
-    this.profileSaveCta = page.getByTestId('profile-save-cta');
+    this.profileSaveCta = page.getByRole('button', { name: 'Save Profile' });
     this.savedToast = page.getByTestId('settings-saved-toast');
   }
 
